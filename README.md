@@ -1,15 +1,17 @@
-## Hi, I'm Perarulalan 👋
+# Perarulalan L · Portfolio
 
-**AI Engineer** working on LLM applications, RAG and AI evaluation. I build LLM systems that show their working, then verify them.
+Live site: **https://perarulalanloganathan.github.io**
 
-- 🔭 Currently doing quality assurance for AI features on Etter, an enterprise workforce-transformation platform, at Zinnov (Draup).
-- 🛠️ Creator of **[tabledig](https://github.com/Perarulalanloganathan/tabledig)**, which finds named rows in table-style PDFs and returns each value with its page, column, match score, a totals check and a confidence figure.
-  `pip install tabledig` · [Docs](https://perarulalanloganathan.github.io/tabledig/) · [Live demo](https://tabledig.streamlit.app)
-- 🎓 Claude Certified Architect – Foundations (Anthropic) · MCA in GenAI Engineering (pursuing)
-- 💼 Open to **AI Engineer** roles
+Personal portfolio of an AI engineer working on LLM applications, RAG and AI evaluation. Hand-built, with no framework and no build step.
 
-**Portfolio:** https://perarulalanloganathan.github.io
-**LinkedIn:** https://linkedin.com/in/perarulalan-loganathan
-**Email:** perarulalanloganathan@gmail.com
+## Pages
+- **Home** (`index.html`): projects, AI output verification, experience, certifications, skills and contact.
+- **tabledig** (`tabledig.html`): a scroll-driven walkthrough of [tabledig](https://github.com/Perarulalanloganathan/tabledig) digging a value out of a PDF page, plus an in-browser matching simulation.
 
-**Stack:** Python · LangChain · LangGraph · MCP · RAG · FAISS · Chroma · FastAPI · Docker · Playwright · AWS · GCP
+## Things that update themselves
+- Experience totals are calculated in the browser from real start dates.
+- tabledig's version, latest release and last commit are read live from PyPI and the GitHub API, cached for an hour.
+- Any of my public repositories tagged with the topic `portfolio` appears in the "More from GitHub" section.
+
+## Stack
+HTML, CSS and vanilla JavaScript. The background network is a Canvas animation. All motion respects `prefers-reduced-motion`.
