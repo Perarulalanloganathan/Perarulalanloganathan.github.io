@@ -71,11 +71,12 @@
   }
   function ago(iso) {
     var s = (Date.now() - new Date(iso).getTime()) / 1000;
+    var u = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's') + ' ago'; };
     if (s < 3600) return Math.max(1, Math.round(s / 60)) + ' min ago';
     if (s < 86400) return Math.round(s / 3600) + ' h ago';
-    if (s < 86400 * 45) return Math.round(s / 86400) + ' days ago';
-    if (s < 86400 * 600) return Math.round(s / 86400 / 30) + ' months ago';
-    return Math.round(s / 86400 / 365) + ' yrs ago';
+    if (s < 86400 * 45) return u(Math.round(s / 86400), 'day');
+    if (s < 86400 * 600) return u(Math.round(s / 86400 / 30), 'month');
+    return u(Math.round(s / 86400 / 365), 'year');
   }
   function setLive(name, text) {
     [].forEach.call(document.querySelectorAll('[data-live="' + name + '"]'), function (el) {
