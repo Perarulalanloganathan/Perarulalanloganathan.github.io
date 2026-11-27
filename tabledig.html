@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tabledig by Perarulalan L</title>
+<meta name="description" content="tabledig finds named rows in table-style PDFs and returns their values with page, column, match score, totals check and confidence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* tabledig page: a sticky "PDF" you dig through while you scroll, a playground, and the numbers */
+.thero{padding:64px 0 40px;position:relative}
+.thero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(to bottom,#000 0,transparent 85%);mask-image:linear-gradient(to bottom,#000 0,transparent 85%);pointer-events:none}
+.thero .wrap{position:relative}
+.thero h1{font-size:clamp(3rem,10vw,7rem);font-weight:800;letter-spacing:-.025em;line-height:1.02;margin:10px 0 18px}
+.install{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--paper);border-radius:8px;padding:12px 14px 12px 18px;font-family:var(--mono);font-size:.95rem;max-width:420px;margin-top:22px}
+.install button{font-family:var(--mono);font-size:.78rem;background:transparent;color:var(--paper);border:1px solid color-mix(in srgb,var(--paper) 45%,transparent);border-radius:5px;padding:5px 10px;cursor:pointer}
+.back{font-family:var(--mono);font-size:.85rem;text-decoration:none;color:var(--muted)}
+
+/* dig scrollytelling */
+.dig{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:48px;align-items:start}
+.dsteps .step{min-height:78vh;display:flex;flex-direction:column;justify-content:center;padding:24px 0;opacity:.35;transition:opacity .4s}
+.dsteps .step.on{opacity:1}
+.dsteps .step .n{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-bottom:8px}
+.dsteps .step h3{font-size:1.7rem;margin-bottom:10px}
+.dsteps .step code{font-family:var(--mono);font-size:.88em;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1px 6px;border-radius:4px}
+.dsticky{position:sticky;top:78px}
+.pdf{background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden;box-shadow:0 24px 44px -26px rgba(15,27,38,.45)}
+.pdf-bar{display:flex;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:.74rem;color:var(--muted);background:color-mix(in srgb,var(--ink) 4%,var(--panel))}
+.stage{position:relative;height:392px;overflow:hidden;padding:18px 22px;background:color-mix(in srgb,var(--ink) 3%,var(--panel))}
+.page{position:absolute;inset:14px 22px 0;background:#fff;color:#16222d;border:1px solid #cfd6dc;border-bottom:0;border-radius:3px 3px 0 0;padding:16px 18px;font-size:.74rem;transition:opacity .5s,transform .6s var(--ease);box-shadow:0 8px 20px -14px rgba(0,0,0,.4)}
+.page[hidden]{display:block;opacity:0;transform:translateY(40px);pointer-events:none}
+.pg-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.62rem;color:#67737e;border-bottom:1px solid #e1e6ea;padding-bottom:6px;margin-bottom:9px}
+.lines i{display:block;height:5px;background:#e3e8ec;border-radius:3px;margin-bottom:6px}
+.lines i.s{width:62%}
+.sec-title{font-family:var(--display);font-size:.95rem;margin:10px 0 6px;transition:background .3s}
+.page table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.7rem;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.page th,.page td{padding:3.5px 7px;text-align:right;border-bottom:1px solid #e1e6ea;transition:background .3s,opacity .3s}
+.page th:first-child,.page td:first-child{text-align:left}
+.page th{color:#67737e;font-weight:500}
+.page.focus :is(td,th,.sec-title,.lines i,.pg-head){opacity:.28}
+.page.focus td.hit,.page.focus th.hit,.page.focus .sec-title.hit{opacity:1;background:var(--mark);color:#0F1B26}
+.receipt .l.hit{background:var(--mark);color:#0F1B26;opacity:1}
+.beam{position:absolute;left:0;right:0;height:2px;background:var(--mark);box-shadow:0 0 14px 4px color-mix(in srgb,var(--mark) 70%,transparent);top:20px;transition:top .6s var(--ease);z-index:2;pointer-events:none}
+.receipt{max-width:230px;margin:6px auto 0;background:#f7f5ee;border:1px solid #d6d2c4;padding:14px 16px;font-family:var(--mono);font-size:.74rem;transform:rotate(-1.4deg);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.025) 0 2px,transparent 2px 4px);filter:contrast(.95)}
+.receipt .c{text-align:center;font-weight:500;margin-bottom:8px}
+.receipt .l{display:flex;justify-content:space-between;padding:2px 3px;transition:background .3s,opacity .3s}
+.receipt .ocr{margin-top:10px;font-size:.6rem;color:#7b7668;text-align:center}
+.dout{padding:14px 16px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:.8rem;line-height:1.7;min-height:168px}
+.dout .q{color:var(--muted);overflow-wrap:anywhere;margin-bottom:6px}
+.dout dl{display:grid;grid-template-columns:auto 1fr;gap:0 14px;margin:0}
+.dout dt{color:var(--muted)}
+.dout dd{margin:0;overflow-wrap:anywhere}
+.pnote{font-family:var(--mono);font-size:.72rem;color:var(--muted);padding:0 16px 12px}
+
+/* playground */
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.ctrl{display:grid;gap:14px}
+.ctrl label{font-family:var(--mono);font-size:.78rem;color:var(--muted);display:block;margin-bottom:4px}
+.ctrl input[type=text],.ctrl select{width:100%;font:inherit;font-family:var(--mono);font-size:.95rem;padding:10px 12px;border:1px solid var(--ink);border-radius:6px;background:var(--panel);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:.78rem;border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:4px 11px;border-radius:999px;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;font-size:.9rem}
+.res{font-family:var(--mono);font-size:.82rem}
+.res table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--panel);border:1px solid var(--rule)}
+.res th,.res td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--rule)}
+.res th:first-child,.res td:first-child{text-align:left}
+.res th{color:var(--muted);font-weight:500;font-size:.74rem}
+.res tr.hit td{background:var(--mark);color:var(--mark-ink);font-weight:500}
+.rout{margin-top:14px;padding:14px 16px;border:1px solid var(--rule);background:var(--panel);border-radius:8px;line-height:1.7;min-height:150px}
+.rout dl{display:grid;grid-template-columns:auto 1fr;gap:0 14px;margin:0}
+.rout dt{color:var(--muted)}
+.rout dd{margin:0}
+.warn{color:#B25A00}
+:root[data-theme="dark"] .warn{color:#F0A44B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .warn{color:#F0A44B}}
+
+/* results bars */
+.bars{display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:200px 1fr 90px;gap:14px;align-items:center;font-family:var(--mono);font-size:.82rem}
+.track{height:14px;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:7px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--ink);border-radius:7px;transition:width 1.2s var(--ease)}
+.bar.in .fill{width:var(--w)}
+.links{width:100%;border-collapse:collapse;font-size:.95rem}
+.links th,.links td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.links th{font-family:var(--mono);font-weight:500;font-size:.8rem;color:var(--muted);width:30%}
+.links td{overflow-wrap:anywhere}
+@media (max-width:900px){
+  .dig,.pg{grid-template-columns:minmax(0,1fr)}
+  .dsticky{top:58px;z-index:3}
+  .dsteps .step{min-height:60vh}
+  .stage{height:300px}
+  .bar{grid-template-columns:minmax(0,1fr) 70px;}
+  .bar .track{grid-column:1 / -1;order:3}
+}
+@media (prefers-reduced-motion:reduce){.beam{transition:none}.fill{transition:none}.page{transition:none}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">Perarulalan L</a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="#dig">How it digs</a></li>
+        <li><a href="#try">Try it</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#built">Built to last</a></li>
+      </ul>
+      
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="thero">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <a class="back rv" href="index.html">← All projects</a>
+    <h1 class="rv" style="--d:.06s">table<mark class="mk">dig</mark></h1>
+    <p class="lead rv" style="--d:.14s;font-size:1.2rem;max-width:56ch">Find named rows such as "Revenue", "Hemoglobin" or "Ballots cast" in table-style PDFs and get their values back, each one with its page, column, match score, a check that the totals add up, and a confidence figure that tells you which values to double-check.</p>
+    <p class="rv" style="--d:.2s;max-width:56ch;color:var(--muted)">It began as an internal tool for processing filing PDFs and was re-engineered as a general-purpose public project, free of any company-specific detail.</p>
+    <div class="install rv" style="--d:.24s" role="group" aria-label="Install command"><span>pip install tabledig</span><button type="button" data-copy="pip install tabledig">Copy</button></div>
+    <div class="pills rv" style="--d:.3s">
+      <span class="pill"><b data-live="pypi">v1.0.0</b> on PyPI</span>
+      <span class="pill" hidden>latest release <b data-live="release">v1.0.0</b></span>
+      <span class="pill" hidden>★ <b data-live="stars">0</b></span>
+      <span class="pill" hidden>last commit <b data-live="pushed">now</b></span>
+    </div>
+    <div class="cta rv" style="--d:.34s">
+      <a class="btn primary" href="https://tabledig.streamlit.app">Live demo</a>
+      <a class="btn" href="https://github.com/Perarulalanloganathan/tabledig">Source</a>
+      <a class="btn" href="https://perarulalanloganathan.github.io/tabledig/">Documentation</a>
+      <a class="btn" href="https://pypi.org/project/tabledig/">PyPI</a>
+    </div>
+  </div>
+</div>
+
+<section id="dig">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Scroll to dig through a page</h2><span class="label">Eight steps, one query</span></div>
+    <div class="dig">
+      <div class="dsteps" id="dsteps">
+        <div class="step" data-i="0"><div class="n">01 · Scope</div><h3>Find the section</h3><p>A query such as <code>Revenue @ "Segment information"</code> limits the search to one section heading, so a "Revenue" row elsewhere in the report cannot compete.</p></div>
+        <div class="step" data-i="1"><div class="n">02 · Match</div><h3>Match the row by name</h3><p>The label in the PDF says "Total revenues", the query says "Revenue". Fuzzy matching and synonym packs bridge the gap and return a match score instead of a silent guess.</p></div>
+        <div class="step" data-i="2"><div class="n">03 · Column</div><h3>Pick the right column</h3><p><code>--column latest</code> chooses the most recent period. Merged multi-row headers and wrapped labels are resolved before any value is read.</p></div>
+        <div class="step" data-i="3"><div class="n">04 · Numbers</div><h3>Normalise the number</h3><p>European decimals, bracketed negatives, dashes and percentages become plain numbers. Here, a bracketed European figure is read as a negative value.</p></div>
+        <div class="step" data-i="4"><div class="n">05 · Reconcile</div><h3>Check that totals add up</h3><p>When the matched row is a total, tabledig adds the rows above it and compares. A mismatch lowers confidence instead of passing quietly.</p></div>
+        <div class="step" data-i="5"><div class="n">06 · Report</div><h3>Return the value with its evidence</h3><p>The result carries page, column, match score, totals check and a confidence figure, in a published JSON schema, so reviewers know exactly which values warrant a second look.</p></div>
+        <div class="step" data-i="6"><div class="n">07 · Scans</div><h3>Read scanned pages too</h3><p>Image-only pages go through Tesseract OCR first, then the same matching, normalising and reconciling steps apply.</p></div>
+        <div class="step" data-i="7"><div class="n">08 · Fallback</div><h3>Optional model fallback</h3><p>When nothing matches by name, local embeddings or a model of your choice can shortlist the closest row. The reported value always comes from the PDF, never from the model.</p></div>
+      </div>
+
+      <div class="dsticky">
+        <div class="pdf" id="pdf" role="img" aria-label="Illustrative PDF page being searched step by step">
+          <div class="pdf-bar"><span id="pdf-file">annual-report.pdf</span><span id="pdf-meta">page 14</span></div>
+          <div class="stage">
+            <div class="page focus" id="p-report">
+              <div class="beam" id="beam"></div>
+              <div class="pg-head"><span>NORTHWIND LABS · ANNUAL REPORT FY2025</span><span>14</span></div>
+              <div class="lines"><i></i><i class="s"></i></div>
+              <div class="sec-title" id="t-section">Segment information</div>
+              <table>
+                <thead><tr><th>USD thousands</th><th class="c24">FY2024</th><th class="c25">FY2025</th></tr></thead>
+                <tbody>
+                  <tr class="r-cloud"><td>Cloud services</td><td class="c24">70,900</td><td class="c25">78,200</td></tr>
+                  <tr class="r-lic"><td>Licensing</td><td class="c24">47,500</td><td class="c25">53,750</td></tr>
+                  <tr class="r-total"><td>Total revenues</td><td class="c24">118,400</td><td class="c25">131,950</td></tr>
+                  <tr class="r-op"><td>Operating income</td><td class="c24">22,115</td><td class="c25">25,480</td></tr>
+                </tbody>
+              </table>
+              <div class="sec-title">Regional results (EUR)</div>
+              <table>
+                <tbody>
+                  <tr class="r-net"><td>Net result</td><td class="c24">(1.234,50)</td><td class="c25">2.310,00</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="page focus" id="p-receipt" hidden>
+              <div class="receipt">
+                <div class="c">CAFE LUMEN</div>
+                <div class="l"><span>Coffee</span><span>4.50</span></div>
+                <div class="l"><span>Sandwich</span><span>6.90</span></div>
+                <div class="l"><span>Tax</span><span>1.10</span></div>
+                <div class="l r-rtotal"><span>Total</span><span>12.50</span></div>
+                <div class="ocr">scanned image · read by Tesseract OCR</div>
+              </div>
+            </div>
+          </div>
+          <div class="dout" id="dout"></div>
+          <div class="pnote">Illustrative page and values, drawn to show how tabledig reasons.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Try the matching</h2><span class="label">In-browser simulation on a sample page, not the Python library</span></div>
+    <div class="pg">
+      <div class="ctrl rv" data-from="left">
+        <div><label for="q">Row to find</label><input type="text" id="q" value="Revenue" autocomplete="off" spellcheck="false"></div>
+        <div class="chips" id="chips">
+          <button class="chip" type="button">Revenue</button><button class="chip" type="button">Licenses</button><button class="chip" type="button">Operating profit</button><button class="chip" type="button">Cost of sales</button><button class="chip" type="button">Takings</button><button class="chip" type="button">Employee count</button>
+        </div>
+        <div><label for="col">Column</label><select id="col"><option value="latest">latest</option><option value="FY2024">FY2024</option><option value="FY2025">FY2025</option></select></div>
+        <label class="chk"><input type="checkbox" id="fb"> Enable embedding fallback</label>
+        <p style="color:var(--muted);font-size:.9rem;margin:0">Try "Takings": with no name match tabledig reports none, and with the fallback on it shortlists the closest row. "Employee count" does not exist on the page, so it should find nothing.</p>
+      </div>
+      <div class="res rv" data-from="right">
+        <table id="rt"><thead><tr><th>USD thousands</th><th>FY2024</th><th>FY2025</th></tr></thead><tbody></tbody></table>
+        <div class="rout" id="rout"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Results</h2><span class="label">Measured, with the caveats</span></div>
+    <div class="bars" id="bars">
+      <div class="bar rv"><span>Main set · 100 real cases</span><div class="track"><div class="fill" style="--w:97%"></div></div><span>97 / 100</span></div>
+      <div class="bar rv" style="--d:.1s"><span>Held-out round 1</span><div class="track"><div class="fill" style="--w:80.95%"></div></div><span>17 / 21</span></div>
+      <div class="bar rv" style="--d:.2s"><span>Held-out round 2</span><div class="track"><div class="fill" style="--w:100%"></div></div><span>24 / 24</span></div>
+    </div>
+    <div class="cols" style="margin-top:34px">
+      <div class="rv" data-from="left">
+        <p>The main set is 81 PDFs and 19 scanned receipts, every answer checked by hand. Round 1 of the held-out cases exposed a real defect, which I resolved before round 2.</p>
+        <p>Across <b>361 PDFs</b>, requests for attributes that do not exist produced no false matches.</p>
+      </div>
+      <div class="rv" data-from="right">
+        <p>A simple text-line baseline reached 90% on held-out cases, so the measurable margin is roughly ten points. The full comparison with pdfplumber and Camelot lookups is in the documentation.</p>
+        <p style="color:var(--muted)">The test cases were authored by the project itself rather than by an independent party.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="built">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Built to last</h2><span class="label">Everything the library handles, and how it ships</span></div>
+    <div class="cols three">
+      <div class="card rv" data-from="left"><h3>Tables</h3><p>Ruled grids, whitespace-aligned tables, key-value forms and multi-column pages, including merged multi-row headers and labels wrapped across two lines.</p></div>
+      <div class="card rv" style="--d:.1s"><h3>Numbers and scans</h3><p>European decimal formats, bracketed negatives, dashes and percentages. Scanned pages are read through Tesseract OCR, and non-English labels are supported.</p></div>
+      <div class="card rv" data-from="right" style="--d:.2s"><h3>Selecting values</h3><p>Column selection (<span class="mono">--column latest</span>), section scoping (<span class="mono">@</span>) and synonym packs for finance, healthcare, sports and government, with alias suggestions and a persistent alias memory file.</p></div>
+      <div class="card rv" data-from="left"><h3>Designed for integration</h3><p>An MCP server for AI assistants, a published JSON result schema, resumable batch processing, a Docker image and a Streamlit demo. A command-line tool and a Python API share the same core.</p></div>
+      <div class="card rv" style="--d:.1s"><h3>Engineering practice</h3><p>Continuous integration runs 14 jobs across Python 3.9 to 3.14 on Linux, Windows and macOS. Releases run from v0.1.0 to v1.0.0 under a versioning policy, with a security policy and citation file.</p></div>
+      <div class="card rv" data-from="right" style="--d:.2s"><h3>Automated publishing</h3><p>Publication to PyPI is automated and triggers whenever a GitHub release is published, so the package, the documentation and the demo move together.</p></div>
+    </div>
+
+    <div class="sec-head rv" style="margin-top:56px"><h3>Where it lives</h3><span class="label">Version and activity update from PyPI and GitHub</span></div>
+    <table class="links rv" aria-label="Where tabledig is published">
+      <tbody>
+        <tr><th>Package</th><td><a href="https://pypi.org/project/tabledig/">pypi.org/project/tabledig</a> · <b data-live="pypi">v1.0.0</b></td></tr>
+        <tr><th>Source and CI</th><td><a href="https://github.com/Perarulalanloganathan/tabledig">github.com/Perarulalanloganathan/tabledig</a></td></tr>
+        <tr><th>Releases</th><td><a href="https://github.com/Perarulalanloganathan/tabledig/releases">v0.1.0 to v1.0.0</a></td></tr>
+        <tr><th>Documentation</th><td><a href="https://perarulalanloganathan.github.io/tabledig/">perarulalanloganathan.github.io/tabledig</a></td></tr>
+        <tr><th>Live demo</th><td><a href="https://tabledig.streamlit.app">tabledig.streamlit.app</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><a href="index.html">← Back to the portfolio</a> · Perarulalan L · © <span data-year>2026</span></div></footer>
+
+<script src="site.js"></script>
+<script>
+/* ---------- Scroll-driven dig ---------- */
+(function(){
+  var steps=[].slice.call(document.querySelectorAll('#dsteps .step'));
+  var pr=document.getElementById('p-report'), pc=document.getElementById('p-receipt');
+  var beam=document.getElementById('beam'), out=document.getElementById('dout'), meta=document.getElementById('pdf-meta'), file=document.getElementById('pdf-file');
+  var cfg=[
+    {v:'r',t:'#t-section',q:'Revenue @ "Segment information"',dl:[['scope','Segment information'],['page','14'],['rows searched','4 (not the whole report)']]},
+    {v:'r',t:'#p-report .r-total td',q:'"Revenue"  →  best row',dl:[['matched row','Total revenues'],['match score','0.91'],['method','fuzzy + finance synonyms']]},
+    {v:'r',t:'#p-report .c25, #p-report th.c25',q:'--column latest',dl:[['periods found','FY2024, FY2025'],['selected column','FY2025'],['value','131,950']]},
+    {v:'r',t:'#p-report .r-net .c24',q:'normalise  "(1.234,50)"',dl:[['raw text','(1.234,50)'],['rule','European decimal + bracketed negative'],['value','-1234.50']]},
+    {v:'r',t:'#p-report .r-cloud .c25, #p-report .r-lic .c25, #p-report .r-total .c25',q:'reconcile totals',dl:[['arithmetic','78,200 + 53,750 = 131,950'],['totals check','<span class="ok">reconciles</span>'],['effect','confidence unchanged']]},
+    {v:'r',t:'#p-report .r-total .c25',q:'result',dl:[['value','131,950'],['page / column','14 / FY2025'],['match score','0.91'],['totals check','<span class="ok">reconciles</span>'],['confidence','0.95']]},
+    {v:'s',t:'#p-receipt .r-rtotal',q:'tabledig receipt.png "Total"',dl:[['source','scanned image (OCR)'],['value','12.50'],['arithmetic','4.50 + 6.90 + 1.10 = 12.50'],['totals check','<span class="ok">reconciles</span>']]},
+    {v:'r',t:'#p-report .r-total td',q:'"Takings"  (no name match, fallback on)',dl:[['name match','none above threshold'],['embedding shortlist','Total revenues'],['value read from','the PDF, never the model'],['flag','review suggested']]}
+  ];
+  var cur=-1, cache={};
+  function targets(sel){return [].slice.call(document.querySelectorAll(sel))}
+  function set(i){
+    if(i===cur)return; cur=i; var c=cfg[i];
+    steps.forEach(function(s,k){s.classList.toggle('on',k===i)});
+    [].forEach.call(document.querySelectorAll('.hit'),function(e){e.classList.remove('hit')});
+    var rep=c.v==='r';
+    pr.hidden=!rep; pc.hidden=rep;
+    file.textContent=rep?'annual-report.pdf':'receipt.png';
+    meta.textContent=rep?'page 14':'scanned · OCR';
+    var ts=targets(c.t); ts.forEach(function(e){e.classList.add('hit')});
+    var host=rep?pr:pc;
+    if(ts[0]){
+      var hb=host.getBoundingClientRect(), tb=ts[0].getBoundingClientRect();
+      var y=tb.top-hb.top+tb.height/2;
+      if(rep&&beam) beam.style.top=Math.max(8,y)+'px';
+    }
+    if(beam) beam.style.display=rep?'block':'none';
+    out.innerHTML='<div class="q">$ '+c.q+'</div><dl>'+c.dl.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'}).join('')+'</dl>';
+  }
+  if(!('IntersectionObserver' in window)){set(0);return}
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting)set(+e.target.getAttribute('data-i'))});
+  },{rootMargin:'-42% 0px -42% 0px'});
+  steps.forEach(function(s){io.observe(s)});
+  set(0);
+})();
+
+/* ---------- Matching playground (simulation) ---------- */
+(function(){
+  var rows=[
+    {l:'Cloud services',a:['cloud'],v:[70900,78200]},
+    {l:'Licensing',a:['license','licenses','licences','licence'],v:[47500,53750]},
+    {l:'Total revenues',a:['revenue','revenues','turnover','sales','total revenue'],v:[118400,131950],total:true},
+    {l:'Cost of revenue',a:['cogs','cost of sales'],v:[-41820,-46305]},
+    {l:'Operating income',a:['operating profit','ebit'],v:[22115,25480]}
+  ];
+  var sem={takings:'Total revenues',earnings:'Operating income',profit:'Operating income',income:'Operating income'};
+  var q=document.getElementById('q'), col=document.getElementById('col'), fb=document.getElementById('fb');
+  var tb=document.querySelector('#rt tbody'), out=document.getElementById('rout');
+  function fmt(n){var s=Math.abs(n).toLocaleString('en-US');return n<0?'('+s+')':s}
+  tb.innerHTML=rows.map(function(r,i){return '<tr data-i="'+i+'"><td>'+r.l+'</td><td>'+fmt(r.v[0])+'</td><td>'+fmt(r.v[1])+'</td></tr>'}).join('');
+  function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++){d[i]=[i]}for(j=1;j<=n;j++)d[0][j]=j;
+    for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+  function sim(a,b){var L=Math.max(a.length,b.length);return L?1-lev(a,b)/L:0}
+  function stem(t){return t.replace(/(es|s)$/,'')}
+  function score(qs,r){
+    var names=[r.l.toLowerCase()].concat(r.a), best=0;
+    names.forEach(function(n){
+      var s=sim(qs,n);
+      var qt=qs.split(/\s+/).map(stem), nt=n.split(/\s+/).map(stem);
+      if(qt.every(function(t){return nt.indexOf(t)>-1})) s=Math.max(s, qs===n?1:0.78);
+      if(s>best)best=s;
+    });
+    return best;
+  }
+  function run(){
+    var qs=q.value.trim().toLowerCase(), c=col.value, ci=c==='FY2024'?0:1;
+    [].forEach.call(tb.children,function(tr){tr.classList.remove('hit')});
+    if(!qs){out.innerHTML='<dl><dt>status</dt><dd>type a row name</dd></dl>';return}
+    var best=-1,bs=0;
+    rows.forEach(function(r,i){var s=score(qs,r);if(s>bs){bs=s;best=i}});
+    var method='fuzzy';
+    if(bs<0.6){
+      if(fb.checked&&sem[qs]){best=rows.map(function(r){return r.l}).indexOf(sem[qs]);bs=0.6;method='embedding fallback'}
+      else{out.innerHTML='<dl><dt>query</dt><dd>"'+q.value.replace(/[<>&]/g,'')+'"</dd><dt>result</dt><dd class="warn">no match above threshold 0.60</dd><dt>value</dt><dd>none returned</dd><dt>note</dt><dd>tabledig does not guess a number when no row fits.</dd></dl>';return}
+    }
+    var r=rows[best]; tb.children[best].classList.add('hit');
+    var chk='n/a (not a total row)', ok=1;
+    if(r.total){var a=rows[0].v[ci]+rows[1].v[ci]; ok=a===r.v[ci]; chk=ok?'<span class="ok">reconciles ('+fmt(rows[0].v[ci])+' + '+fmt(rows[1].v[ci])+' = '+fmt(r.v[ci])+')</span>':'<span class="warn">does not reconcile</span>'}
+    var conf=Math.round(bs*(r.total?(ok?1:.9):.97)*100)/100;
+    out.innerHTML='<dl><dt>value</dt><dd>'+fmt(r.v[ci])+'</dd><dt>matched row</dt><dd>'+r.l+'</dd><dt>page / column</dt><dd>14 / '+(ci?'FY2025':'FY2024')+'</dd><dt>method</dt><dd>'+method+'</dd><dt>match score</dt><dd>'+(method==='fuzzy'?bs.toFixed(2):'n/a')+'</dd><dt>totals check</dt><dd>'+chk+'</dd><dt>confidence</dt><dd>'+(method==='fuzzy'?conf.toFixed(2):'0.60 (review suggested)')+'</dd></dl>';
+  }
+  q.addEventListener('input',run); col.addEventListener('change',run); fb.addEventListener('change',run);
+  document.getElementById('chips').addEventListener('click',function(e){if(e.target.classList.contains('chip')){q.value=e.target.textContent;run()}});
+  run();
+})();
+
+/* ---------- Result bars animate in ---------- */
+(function(){
+  var bs=document.querySelectorAll('.bar');
+  if(!('IntersectionObserver' in window)){[].forEach.call(bs,function(b){b.classList.add('in')});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.4});
+  [].forEach.call(bs,function(b){io.observe(b)});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perarulalan L Portfolio</title>
+<meta name="description" content="Perarulalan L, AI engineer. LLM applications, RAG and AI evaluation. Creator of tabledig, an open-source PDF table extractor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Perarulalan L</a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#verify">Verification</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#certifications">Certifications</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="hero">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <span class="badge rv"><i></i>Open to AI Engineer roles</span>
+      <p class="whoami rv">~/perarulalan $ <b>whoami</b> → <span class="rolex" id="role" data-roles="AI Engineer|RAG and agent builder|LLM evaluation and QA|Creator of tabledig">AI Engineer</span><span class="caret"></span></p>
+      <h1 class="rv" style="--d:.08s">I engineer LLM systems that <mark>show their working</mark>, then verify them.</h1>
+      <p class="lead rv" style="--d:.16s">AI engineer with <b data-since="2024-04-01">2 yrs 7 mos</b> of relevant experience at Zinnov (Draup), specialising in retrieval-augmented generation, agentic workflows and large-scale data extraction. I now assure the quality of AI features on an enterprise workforce-transformation platform. Creator of tabledig, an open-source library that extracts values from PDF tables and quantifies how far each one can be trusted.</p>
+      <div class="cta rv" style="--d:.24s">
+        <a class="btn primary" href="tabledig.html">Explore tabledig</a>
+        <a class="btn" href="https://github.com/Perarulalanloganathan">GitHub</a>
+        <a class="btn" href="#contact">Contact</a>
+      </div>
+    </div>
+
+    <figure class="doc rv" data-from="right" style="--d:.2s" aria-label="Illustrative tabledig result, cycling through three queries">
+      <div class="doc-head"><span>annual-report.pdf · page 14</span><span>Segment information · USD thousands</span></div>
+      <table>
+        <thead><tr><th>Line item</th><th>FY2024</th><th>FY2025</th></tr></thead>
+        <tbody id="hero-rows">
+          <tr data-k="cloud"><td>Cloud services</td><td>70,900</td><td>78,200</td></tr>
+          <tr data-k="lic"><td>Licensing</td><td>47,500</td><td>53,750</td></tr>
+          <tr data-k="total" class="hit"><td>Total revenues</td><td>118,400</td><td>131,950</td></tr>
+          <tr data-k="op"><td>Operating income</td><td>22,115</td><td>25,480</td></tr>
+        </tbody>
+      </table>
+      <div class="out" aria-live="off">
+        <div class="q"><span id="hero-q">$ tabledig annual-report.pdf "Revenue" --column latest</span><span class="caret"></span></div>
+        <dl id="hero-dl">
+          <dt>value</dt><dd>131,950</dd>
+          <dt>matched row</dt><dd>Total revenues</dd>
+          <dt>match score</dt><dd>0.91</dd>
+          <dt>totals check</dt><dd class="ok">segments add up to total</dd>
+          <dt>confidence</dt><dd>0.95</dd>
+        </dl>
+      </div>
+      <div class="note">Illustrative sample. Values are invented to show the output format.</div>
+    </figure>
+  </div>
+</div>
+
+<section style="padding:20px 0 64px;border-top:0">
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat rv" style="--d:0s"><b data-since="2024-04-01">2 yrs 7 mos</b><span>relevant experience in AI and data engineering at Zinnov (Draup)</span></div>
+      <div class="stat rv" style="--d:.07s"><b data-since="2023-06-13">3 yrs 5 mos</b><span>total professional experience</span></div>
+      <div class="stat rv" style="--d:.14s"><b>14</b><span>data-automation projects delivered in one year, all on schedule</span></div>
+      <div class="stat rv" style="--d:.21s"><b>97 / 100</b><span>hand-verified tabledig test cases passing</span></div>
+      <div class="stat rv" style="--d:.28s"><b>1 vs 6</b><span>months to restructure a talent taxonomy, agent versus manual estimate</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Projects</h2><span class="label">Open source first, internal work described without client data</span></div>
+
+    <a class="feat rv" data-from="left" href="tabledig.html">
+      <div class="txt">
+        <span class="label">Featured · open source</span>
+        <h3>tabledig</h3>
+        <p>A Python library and command-line tool that locates named rows in table-style PDFs and returns their values, each with its page, column, match score, an arithmetic totals check and a confidence figure.</p>
+        <div class="pills" style="margin:0 0 6px">
+          <span class="pill"><b data-live="pypi">v1.0.0</b> on PyPI</span>
+          <span class="pill" hidden>★ <b data-live="stars">0</b></span>
+          <span class="pill" hidden>last commit <b data-live="pushed">now</b></span>
+        </div>
+        <span class="go">Open the walkthrough <span aria-hidden="true">→</span></span>
+      </div>
+      <div class="vis" aria-hidden="true">
+        <div class="mini">
+          <i></i><i class="s"></i>
+          <div class="row"><span>Cloud services</span><span>78,200</span></div>
+          <div class="row"><span>Licensing</span><span>53,750</span></div>
+          <div class="row hit"><span>Total revenues</span><span>131,950</span></div>
+        </div>
+      </div>
+    </a>
+
+    <div id="gh-wrap" hidden style="margin-top:44px">
+      <div class="sec-head rv"><h3>More from GitHub</h3><span class="label">Loaded live from repositories tagged "portfolio"</span></div>
+      <div class="gh" id="gh-projects"></div>
+    </div>
+
+    <div class="sec-head rv" style="margin-top:56px"><h3>Internal engagements</h3><span class="label">Presented without client or proprietary data</span></div>
+    <div class="cols three">
+      <div class="card rv" data-from="left" style="--d:0s">
+        <h3>Talent taxonomy restructuring</h3>
+        <p>The research team was finding a talent taxonomy difficult to restructure. I rebuilt it using an agent that maps minimal inputs to their related attributes, applying contextual matching and structured JSON output.</p>
+        <p>Completed in <b>one month against a manual estimate of six</b>, it now forms the foundation of the Etter database.</p>
+        <ul class="tags"><li>LLM agent</li><li>JSON output</li><li>Solo</li></ul>
+      </div>
+      <div class="card rv" style="--d:.1s">
+        <h3>Company client extractor</h3>
+        <p>Identifies the clients named on a company website, recognises each from its logo, and classifies priority (P1) clients using company details.</p>
+        <ul class="tags"><li>RAG</li><li>Gemini</li><li>OpenCV</li><li>Solo</li></ul>
+      </div>
+      <div class="card rv" data-from="right" style="--d:.2s">
+        <h3>Data-automation portfolio</h3>
+        <p>Fourteen projects owned end to end, from requirements gathering to delivery, spanning contract intelligence, signal extraction, skills and role mapping, and company hierarchy. Together they produced roughly 2.2M records, with individual projects reaching 300,000 to 400,000. Unavailable data is flagged explicitly rather than presented as complete.</p>
+        <ul class="tags"><li>Playwright</li><li>Python</li><li>Delivered in one year</li><li>100% on schedule</li></ul>
+      </div>
+      <div class="card rv" data-from="left" style="--d:0s">
+        <h3>Educational program extractor</h3>
+        <p>Contributed to an LLM pipeline that classifies emerging university programs into structured JSON.</p>
+        <ul class="tags"><li>LangChain</li><li>SBERT</li><li>FAISS</li><li>Chroma</li><li>Team</li></ul>
+      </div>
+      <div class="card rv" data-from="right" style="--d:.1s">
+        <h3>Executive data fetcher</h3>
+        <p>Contributed to a RAG workflow that assembles queryable executive profiles from public and media sources using dense embeddings and vector search.</p>
+        <ul class="tags"><li>RAG</li><li>Embeddings</li><li>Team</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="verify">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>AI Output Verification</h2><span class="label">Current role · Etter quality assurance</span></div>
+    <p class="rv">In my current role I validate the AI Economics and Task Ontology modules of Etter, Draup's AI workforce-transformation platform. AI provides a secondary analytical lens on API responses, but it never determines what constitutes a defect.</p>
+    <ol class="steps">
+      <li class="rv" data-from="left"><div><b>Manual analysis first</b><span>Each API response is assessed against expected behaviour, data structures and requirements that I have confirmed with the developers.</span></div></li>
+      <li class="rv" data-from="right"><div><b>A controlled, AI-assisted review</b><span>Within the company's approved enterprise AI environment, I supply only the response data and expected behaviour. The model has no direct API access and issues no additional requests.</span></div></li>
+      <li class="rv" data-from="left"><div><b>Independent verification of every finding</b><span>AI observations are never accepted as confirmed defects. Each is reproduced against the live product, and incorrect assumptions and hallucinated issues are discarded.</span></div></li>
+      <li class="rv" data-from="right"><div><b>Evidence-backed reporting and closure</b><span>Jira tickets include reproduction steps, expected versus actual behaviour, screenshots and API responses. I retest each fix and re-verify it after production deployment.</span></div></li>
+    </ol>
+    <p class="rv" style="margin-top:18px">This supplementary review has, in some cases, uncovered valid defects that manual inspection alone did not reveal, including calculation errors and deep API-level faults.</p>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Experience</h2><span class="label">Zinnov Management Consulting (Draup) · since 1 April 2024</span></div>
+    <div class="role rv" data-from="left">
+      <div class="when">Aug 2026 – Present</div>
+      <div><h3>Data Analyst-1, Etter QA Engineering</h3>
+        <ul class="plain"><li>Quality assurance for the AI Economics and Task Ontology (TES) modules, together with integration testing.</li><li>Functional, regression, API, data-accuracy and UI testing using Postman and Playwright.</li><li>AI-assisted secondary review of API responses, with every finding verified manually.</li></ul></div>
+    </div>
+    <div class="role rv" data-from="right">
+      <div class="when">Jan 2026 – Jun 2026</div>
+      <div><h3>Data Analyst-1, AI Engineering</h3>
+        <ul class="plain"><li>Developed natural-language querying and semantic search, plus MCP tooling for secure LLM access to enterprise systems.</li><li>Engineered RAG pipelines and LLM agents with LangChain and LangGraph, incorporating grounding and retrieval-validation checks.</li><li>Delivered FastAPI microservices on AWS and GCP.</li><li>Mentored 3–5 Associate Data Analysts and built reusable agent templates.</li></ul></div>
+    </div>
+    <div class="role rv" data-from="left">
+      <div class="when">Jan 2025 – Dec 2025</div>
+      <div><h3>Associate Data Analyst, Data Automation</h3>
+        <ul class="plain"><li>Delivered 14 COE data-automation projects within a single year, all on schedule.</li><li>Built LLM workflows for classification, taxonomy standardisation and client identification.</li><li>Applied CNNs (MobileNetV2) to improve image-annotation data quality.</li></ul></div>
+    </div>
+    <div class="role rv" data-from="right">
+      <div class="when">Apr 2024 – Dec 2024</div>
+      <div><h3>Associate Research Executive</h3>
+        <ul class="plain"><li>Collected, validated and structured company and market data; built web-scraping and ingestion prototypes.</li></ul></div>
+    </div>
+    <div class="role rv" data-from="left" style="border-bottom:0">
+      <div class="when">Jun 2023 – Mar 2024</div>
+      <div><h3>Data Visualizer, GCCHUB with Angel One</h3>
+        <ul class="plain"><li>Produced Excel dashboards, guides and videos on token performance and staking yields.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="certifications">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Certifications</h2><span class="label">As listed on LinkedIn · newest first</span></div>
+
+    <div class="cfeat rv" data-from="left">
+      <div>
+        <span class="label">Anthropic · issued Jul 2026 · <span data-until="2027-07-31" data-valid="valid until Jul 2027" data-expired="expired Jul 2027">valid until Jul 2027</span></span>
+        <h3>Claude Certified Architect – Foundations</h3>
+        <p>Validates the design of production-ready AI applications: agentic architectures, the Model Context Protocol, prompt engineering and context management, Claude Code workflows, and reliable, scalable AI systems. Passed with a score above 80%.</p>
+        <ul class="tags"><li>Claude Agent SDK</li><li>MCP</li><li>Prompt engineering</li></ul>
+      </div>
+    </div>
+
+    <div class="certs">
+      <div class="cc rv" style="--d:0s"><span class="label">Anthropic · Apr 2026</span><h3>Claude Code in Action</h3><p>AI coding assistant architecture, context management, MCP server and GitHub workflow integration, Claude Code SDK and hooks.</p></div>
+      <div class="cc rv" style="--d:.07s"><span class="label">Anthropic · Apr 2026</span><h3>Introduction to Agent Skills</h3><p>Building and managing reusable Skills in Claude Code, multi-file skill organisation, and wiring skills into custom subagents.</p></div>
+      <div class="cc rv" style="--d:.14s"><span class="label">Anthropic</span><h3>Introduction to Subagents</h3><p>Designing and delegating work to subagents.</p></div>
+      <div class="cc rv" style="--d:0s"><span class="label">Anthropic</span><h3>AI Capabilities and Limitations</h3><p>What current AI systems do well, where they fail, and how to account for that.</p></div>
+      <div class="cc rv" style="--d:.07s"><span class="label">DeepLearning.AI · Mar 2025</span><h3>AI Agentic Design Patterns with AutoGen</h3><p>Conversational agents, agent collaboration and LLM-powered automation.</p></div>
+      <div class="cc rv" style="--d:.14s"><span class="label">Cognitive Class · Nov 2024</span><h3>Prompt Engineering</h3><p>IBM-backed course on prompting techniques for large language models.</p></div>
+      <div class="cc rv" style="--d:0s"><span class="label">Simplilearn · Nov 2024</span><h3>PySpark for Beginners</h3><p>Distributed data processing fundamentals with PySpark.</p></div>
+      <div class="cc rv" style="--d:.07s"><span class="label">Scaler · Oct 2024</span><h3>Maths for Machine Learning</h3><p>Linear algebra, calculus, probability and statistics for ML.</p></div>
+      <div class="cc rv" style="--d:.14s"><span class="label">Great Learning · Jul 2024</span><h3>MongoDB Tutorial</h3><p>Document databases and NoSQL fundamentals.</p></div>
+      <div class="cc rv" style="--d:0s"><span class="label">Besant Technologies · Feb 2024</span><h3>Data Science</h3><p>Python, SQL, Tableau, machine learning and deep learning.</p></div>
+    </div>
+
+    <div class="sec-head rv" style="margin-top:48px"><h3>Recognition</h3></div>
+    <div class="cols">
+      <div class="card rv" data-from="left"><span class="label">Zinnov Annual Bash 2024</span><h3 style="margin-top:6px">Super Squad Award</h3><p>Awarded to the Automation COE team I contributed to as an Associate Data Analyst.</p></div>
+      <div class="card rv" data-from="right"><span class="label">NeoStats · Sep 2025</span><h3 style="margin-top:6px">Gen AI Hackathon '25</h3><p>Participated in my first solo hackathon, building and testing a practical AI-driven workflow against a real-world problem statement.</p></div>
+    </div>
+    <p class="rv" style="margin-top:22px"><a href="https://www.linkedin.com/in/perarulalan-loganathan/details/certifications/">See every credential on LinkedIn →</a></p>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Skills</h2></div>
+    <div class="skills">
+      <div class="skill rv" data-from="left"><span class="label">LLM and GenAI</span><p>LLM APIs (OpenAI, Gemini, Claude), RAG, AI agents, MCP, LangChain, LangGraph, prompt engineering, embeddings (SBERT), semantic search</p></div>
+      <div class="skill rv" data-from="right"><span class="label">Evaluation and testing</span><p>AI-assisted output review with human verification, API testing (Postman), Playwright, Selenium, regression and data-accuracy testing, Jira</p></div>
+      <div class="skill rv" data-from="left"><span class="label">Vector stores and data</span><p>FAISS, Chroma, SQL, Pandas, NumPy, pdfplumber, web data harvesting at scale, data validation</p></div>
+      <div class="skill rv" data-from="right"><span class="label">Backend and cloud</span><p>Python, FastAPI, Flask, Docker, Git, GitHub Actions CI, AWS, GCP</p></div>
+      <div class="skill rv" data-from="left"><span class="label">Machine learning</span><p>PyTorch, scikit-learn, OpenCV, CNNs (MobileNetV2), Matplotlib, Tableau</p></div>
+      <div class="skill rv" data-from="right"><span class="label">Education</span><p>MCA, GenAI Engineering, SRM Institute of Science and Technology (2026–2028, pursuing) · B.Com, University of Madras (2023)</p></div>
+    </div>
+
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Contact</h2><span class="label">Open to AI Engineer roles</span></div>
+    <a class="big rv" href="mailto:perarulalanloganathan@gmail.com">perarulalanloganathan@gmail.com</a>
+    <ul class="rv" style="--d:.1s">
+      <li>Phone · +91 82202 04413</li>
+      <li>LinkedIn · <a href="https://linkedin.com/in/perarulalan-loganathan">linkedin.com/in/perarulalan-loganathan</a></li>
+      <li>GitHub · <a href="https://github.com/Perarulalanloganathan">github.com/Perarulalanloganathan</a></li>
+      <li>Location · Arakkonam, India</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Perarulalan L · © <span data-year>2026</span> · Designed and built by hand. Experience figures and project data update themselves.</div></footer>
+
+<script src="site.js"></script>
+<script>
+/* Hero: cycles three queries through the sample page */
+(function(){
+  var rows=document.getElementById('hero-rows'), q=document.getElementById('hero-q'), dl=document.getElementById('hero-dl');
+  if(!rows||!q||!dl)return;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var seq=[
+    {t:'Revenue',k:'total',v:'131,950',m:'Total revenues',s:'0.91',c:'segments add up to total',cf:'0.95',ok:1},
+    {t:'Licensing',k:'lic',v:'53,750',m:'Licensing',s:'1.00',c:'not a total row',cf:'0.99',ok:0},
+    {t:'Operating income',k:'op',v:'25,480',m:'Operating income',s:'1.00',c:'not a total row',cf:'0.99',ok:0}
+  ];
+  function show(o){
+    [].forEach.call(rows.children,function(r){r.classList.toggle('hit',r.getAttribute('data-k')===o.k)});
+    dl.innerHTML='<dt>value</dt><dd>'+o.v+'</dd><dt>matched row</dt><dd>'+o.m+'</dd><dt>match score</dt><dd>'+o.s+'</dd><dt>totals check</dt><dd class="'+(o.ok?'ok':'')+'">'+o.c+'</dd><dt>confidence</dt><dd>'+o.cf+'</dd>';
+  }
+  if(reduce){return}
+  var i=0;
+  function run(){
+    var o=seq[i%seq.length], cmd='$ tabledig annual-report.pdf "'+o.t+'" --column latest', n=0;
+    dl.style.opacity='.25';
+    var iv=setInterval(function(){
+      n++; q.textContent=cmd.slice(0,n);
+      if(n>=cmd.length){clearInterval(iv);show(o);dl.style.opacity='1';i++;setTimeout(run,3200)}
+    },26);
+  }
+  dl.style.transition='opacity .4s';
+  setTimeout(function(){i=1;run()},3600);
+})();
+</script>
+</body>
+</html>
